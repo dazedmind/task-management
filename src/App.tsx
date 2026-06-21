@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { taskService, type CreateTaskBody, type UpdateTaskBody } from "./services/taskService";
 import SearchHeader from './components/SearchHeader'
+import { toast } from 'sonner';
 
 export default function App() {
   const queryClient = useQueryClient();
@@ -63,7 +64,15 @@ export default function App() {
   const handleCloseModal = () => setOpenModal(false);
 
   const handleAddTask = () => {
-    if (!title.trim()) return;
+    if (!title.trim()) {
+      toast.error("Task name cannot be blank.");
+      return;
+    }
+  
+    if (!description.trim()) {
+      toast.error("Task description cannot be blank.");
+      return;
+    }
     createTask.mutate(
       { title, description },
       {
@@ -71,6 +80,9 @@ export default function App() {
           setTitle("");
           setDescription("");
           setOpenModal(false);
+        },
+        onError: (error: any) => {
+          toast.error(error?.response?.data?.error || "Failed to create task.");
         }
       }
     );
@@ -84,7 +96,18 @@ export default function App() {
   };
 
   const handleUpdateTask = () => {
-    if (!editId || !editTitle.trim()) return;
+    if (!editId) return;
+  
+    if (!editTitle.trim()) {
+      toast.error("Task name cannot be blank.");
+      return;
+    }
+  
+    if (!editDescription.trim()) {
+      toast.error("Task description cannot be blank.");
+      return;
+    }
+  
     updateTask.mutate(
       { id: editId, body: { title: editTitle, description: editDescription } },
       {
@@ -93,6 +116,9 @@ export default function App() {
           setEditTitle("");
           setEditDescription("");
           setOpenEditModal(false);
+        },
+        onError: (error: any) => {
+          toast.error(error?.response?.data?.error || "Failed to update task.");
         }
       }
     );
